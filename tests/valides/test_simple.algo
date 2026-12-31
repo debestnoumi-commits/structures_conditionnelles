@@ -1,0 +1,9 @@
+Si age >= 18 Alors
+    Si note >= 10 Alors
+        resultat = 1;
+    Sinon 
+        resultat = 0;
+    Finsi
+Sinon
+    resultat = 0;
+Finsi
