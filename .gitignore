@@ -1,0 +1,15 @@
+# Fichiers générés par la compilation build/
+*.o
+*.exe
+
+# Fichiers générés par Flex et Bison
+lex.yy.c
+parser.tab.c
+parser.tab.h
+
+# Fichiers temporaires
+*.tmp
+*~
+
+# Configuration personnelle de VS Code
+.vscode/
