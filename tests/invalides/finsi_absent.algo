@@ -1,0 +1,5 @@
+Algorithme Test
+Debut
+  Si 1 > 0 Alors
+    Ecrire("ok");
+Fin

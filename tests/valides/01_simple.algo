@@ -1,0 +1,9 @@
+Algorithme Simple
+Variables
+  moyenne : Reel;
+Debut
+  Lire(moyenne);
+  Si moyenne >= 10 Alors
+    Ecrire("Admis");
+  FinSi;
+Fin

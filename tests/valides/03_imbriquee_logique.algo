@@ -1,0 +1,14 @@
+Algorithme Imbrique
+Variables
+  age, absences : Entier;
+  moyenne : Reel;
+Debut
+  Lire(age);
+  Si (age >= 18 ET moyenne >= 10) OU NON absences > 3 Alors
+    Si moyenne >= 14 Alors
+      Ecrire("Felicitations");
+    Sinon
+      Ecrire("Admis");
+    FinSi;
+  FinSi;
+Fin
