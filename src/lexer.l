@@ -1,7 +1,18 @@
-%option noyywrap yylineno
+%option noyywrap nounput noinput yylineno case-insensitive
 
 %{
-    #include <stdio.h>
+#include <stdio.h>
+
+int lex_errors = 0;   /* nombre d'erreurs lexicales detectees */
+
+#ifdef MODE_BISON
+    #include "parser.tab.h"
+    #define TOKEN(t)      return t
+    #define TOKEN_VAL(t)  return t
+#else
+    #define TOKEN(t)      printf("Ligne %d : %s\n", yylineno, #t)
+    #define TOKEN_VAL(t)  printf("Ligne %d : %s (%s)\n", yylineno, #t, yytext)
+#endif
 %}
 
 LETTRE    [a-zA-Z_]
@@ -13,95 +24,80 @@ CHAINE    \"[^\"\n]*\"
 
 %%
 
-[Ss][Ii][Nn][Oo][Nn][Ss][Ii] {
-    printf("Ligne %d : SINONSI\n", yylineno);
-}
+ /* ---- Structure du programme ---- */
+"algorithme"    { TOKEN(ALGORITHME); }
+"variables"     { TOKEN(VARIABLES); }
+"debut"         { TOKEN(DEBUT); }
+"fin"           { TOKEN(FIN); }
 
-[Ss][Ii] {
-    printf("Ligne %d : SI\n", yylineno);
-}
+ /* ---- Types ---- */
+"entier"        { TOKEN(TYPE_ENTIER); }
+"reel"          { TOKEN(TYPE_REEL); }
 
-[Aa][Ll][Oo][Rr][Ss] {
-    printf("Ligne %d : ALORS\n", yylineno);
-}
+ /* ---- Entrees / sorties ---- */
+"lire"          { TOKEN(LIRE); }
+"ecrire"        { TOKEN(ECRIRE); }
 
-[Ss][Ii][Nn][Oo][Nn] {
-    printf("Ligne %d : SINON\n", yylineno);
-}
+ /* ---- Structures conditionnelles ---- */
+"sinonsi"       { TOKEN(SINONSI); }
+"sinon"         { TOKEN(SINON); }
+"si"            { TOKEN(SI); }
+"alors"         { TOKEN(ALORS); }
+"finsi"         { TOKEN(FINSI); }
 
-[Ff][Ii][Nn][Ss][Ii] {
-    printf("Ligne %d : FINSI\n", yylineno);
-}
+ /* ---- Operateurs logiques ---- */
+"et"            { TOKEN(ET); }
+"ou"            { TOKEN(OU); }
+"non"           { TOKEN(NON); }
 
-[Ee][Tt] {
-    printf("Ligne %d : ET\n", yylineno);
-}
+ /* ---- Affectation (avant "<") ---- */
+"<-"            { TOKEN(AFFECTATION); }
 
-[Oo][Uu] {
-    printf("Ligne %d : OU\n", yylineno);
-}
+ /* ---- Comparaisons (composes avant simples) ---- */
+"<="            { TOKEN(INFERIEUR_EGAL); }
+">="            { TOKEN(SUPERIEUR_EGAL); }
+"<>"            { TOKEN(DIFFERENT); }
+"<"             { TOKEN(INFERIEUR); }
+">"             { TOKEN(SUPERIEUR); }
+"="             { TOKEN(EGAL); }
 
-[Nn][Oo][Nn] {
-    printf("Ligne %d : NON\n", yylineno);
-}
+ /* ---- Operateurs arithmetiques ---- */
+"+"             { TOKEN(PLUS); }
+"-"             { TOKEN(MOINS); }
+"*"             { TOKEN(MULTIPLICATION); }
+"/"             { TOKEN(DIVISION); }
 
-"<=" {
-    printf("Ligne %d : INFERIEUR_EGAL\n", yylineno);
-}
-">=" {
-    printf("Ligne %d : SUPERIEUR_EGAL\n", yylineno);
-}
-"<>" {
-    printf("Ligne %d : DIFFERENT\n", yylineno);
-}
-"<" {
-    printf("Ligne %d : INFERIEUR\n", yylineno);
-}
-">" {
-    printf("Ligne %d : SUPERIEUR\n", yylineno);
-}
-"=" {
-    printf("Ligne %d : EGAL\n", yylineno);
-}
+ /* ---- Separateurs ---- */
+"("             { TOKEN(PARENTHESE_OUVRANTE); }
+")"             { TOKEN(PARENTHESE_FERMANTE); }
+","             { TOKEN(VIRGULE); }
+";"             { TOKEN(POINT_VIRGULE); }
+":"             { TOKEN(DEUX_POINTS); }
 
-"+" { printf("Ligne %d : PLUS\n", yylineno); }
-"-" { printf("Ligne %d : MOINS\n", yylineno); }
-"*" { printf("Ligne %d : MULTIPLICATION\n", yylineno); }
-"/" { printf("Ligne %d : DIVISION\n", yylineno); }
+ /* ---- Constantes et identificateurs ---- */
+{REEL}          { TOKEN_VAL(REEL); }
+{ENTIER}        { TOKEN_VAL(ENTIER); }
+{CHAINE}        { TOKEN_VAL(CHAINE); }
+{IDENT}         { TOKEN_VAL(IDENTIFICATEUR); }
 
-"(" { printf("Ligne %d : PARENTHESE_OUVRANTE\n", yylineno); }
-")" { printf("Ligne %d : PARENTHESE_FERMANTE\n", yylineno); }
-"," { printf("Ligne %d : VIRGULE\n", yylineno); }
-";" { printf("Ligne %d : POINT_VIRGULE\n", yylineno); }
+ /* ---- Blancs ---- */
+[ \t\r]+        { /* ignores */ }
+\n              { /* yylineno est mis a jour par Flex */ }
 
-{REEL} {
-    printf("Ligne %d : REEL (%s)\n", yylineno, yytext);
-}
-{ENTIER} {
-    printf("Ligne %d : ENTIER (%s)\n", yylineno, yytext);
-}
-{CHAINE} {
-    printf("Ligne %d : CHAINE (%s)\n", yylineno, yytext);
-}
-{IDENT} {
-    printf("Ligne %d : IDENTIFICATEUR (%s)\n", yylineno, yytext);
-}
-
-[ \t\r]+ {
-    /* Ignorer les espaces et tabulations */
-}
-\n {
-    /* Le compteur yylineno est géré par Flex */
-}
-. {
-    printf("ERREUR LEXICALE ligne %d : caratere inconnu '%s'\n", yylineno, yytext);
-}
+ /* ---- Erreur lexicale ---- */
+.               {
+                    fprintf(stderr, "ERREUR LEXICALE ligne %d : caractere inconnu '%s'\n",
+                            yylineno, yytext);
+                    lex_errors++;
+                }
 
 %%
 
+#ifndef MODE_BISON
 int main(void) {
     printf("=== DEBUT DE L'ANALYSE LEXICALE ===\n");
     yylex();
     printf("=== FIN DE L'ANALYSE LEXICALE ===\n");
-    return 0;
+    return lex_errors ? 1 : 0;
 }
+#endif
